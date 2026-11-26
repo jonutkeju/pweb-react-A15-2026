@@ -24,3 +24,5 @@ npm run build
 ```
 
 Lowongan dimuat dari Remotive API. Pilih sumber **Lokal** untuk mencoba 15 lowongan dari `public/magang-fallback.json` tanpa bergantung pada API.
+
+Tracker lamaran tersedia di bagian **Lamaran**: catat lamaran manual, kelola status dan checklist, lihat statistik, tandai risiko ghosting, batalkan penghapusan selama 5 detik, dan bandingkan offer.

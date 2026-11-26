@@ -1,7 +1,12 @@
 import { ArrowDown, ArrowRight, BriefcaseBusiness, CircleUserRound, Leaf, Sparkles } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { ApplicationDetailModal } from './components/ApplicationDetailModal'
 import JobExplorer from './components/JobExplorer'
+import { ManualApplicationForm } from './components/ManualApplicationForm'
+import { OfferComparator } from './components/OfferComparator'
 import SkillProfile from './components/SkillProfile'
+import { StatsDashboard } from './components/StatsDashboard'
+import { useApplications } from './hooks/useApplications'
 import { useLocalStorage } from './hooks/useLocalStorage'
 import type { Application, WorkMode } from './types/application'
 import type { JobListing } from './types/job'
@@ -30,12 +35,36 @@ function App() {
     error: skillsStorageError,
   } = useLocalStorage<string[]>('kaptenSkills', initialSkills)
   const {
-    value: applications,
-    setValue: setApplications,
-    error: applicationsStorageError,
-    isReady: applicationsReady,
-  } = useLocalStorage<Application[]>('applications', [])
+    applications,
+    storageError: applicationsStorageError,
+    applicationsReady,
+    addApplication,
+    transitionStatus,
+    addChecklistItem,
+    toggleChecklistItem,
+    deleteChecklistItem,
+    addManualActivityLog,
+    simulateGhostingDays,
+    deleteApplication,
+    restoreApplication,
+  } = useApplications()
   const [skillMessage, setSkillMessage] = useState('')
+  const [isManualFormOpen, setIsManualFormOpen] = useState(false)
+  const [selectedApplicationId, setSelectedApplicationId] = useState<string | null>(null)
+  const [removedApplication, setRemovedApplication] = useState<{
+    deletedApp: Application
+    index: number
+  } | null>(null)
+  const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const selectedApplication = applications.find((application) => application.id === selectedApplicationId)
+
+  useEffect(() => {
+    return () => {
+      if (undoTimer.current !== null) {
+        clearTimeout(undoTimer.current)
+      }
+    }
+  }, [])
 
   const addSkill = (skill: string): boolean => {
     const trimmedSkill = skill.trim()
@@ -67,26 +96,43 @@ function App() {
       return
     }
 
-    const timestamp = new Date().toISOString()
-    const application: Application = {
-      id: crypto.randomUUID(),
+    addApplication({
       company: job.company_name,
       role: job.title,
       workMode: inferWorkMode(job.candidate_required_location),
       status: 'WISHLIST',
       requiredSkills: job.tags,
-      lastUpdatedAt: timestamp,
-      checklist: [],
-      activityLogs: [
-        {
-          id: crypto.randomUUID(),
-          timestamp,
-          message: 'Lowongan disimpan ke Wishlist.',
-        },
-      ],
+      initialLogMessage: 'Lowongan disimpan ke Wishlist.',
+    })
+  }
+
+  const handleDeleteApplication = (appId: string) => {
+    const removed = deleteApplication(appId)
+    if (!removed) {
+      return
     }
 
-    setApplications((currentApplications) => [...currentApplications, application])
+    if (undoTimer.current !== null) {
+      clearTimeout(undoTimer.current)
+    }
+    setRemovedApplication(removed)
+    undoTimer.current = setTimeout(() => {
+      setRemovedApplication(null)
+      undoTimer.current = null
+    }, 5000)
+  }
+
+  const handleRestoreApplication = () => {
+    if (!removedApplication) {
+      return
+    }
+
+    if (undoTimer.current !== null) {
+      clearTimeout(undoTimer.current)
+      undoTimer.current = null
+    }
+    restoreApplication(removedApplication.deletedApp, removedApplication.index)
+    setRemovedApplication(null)
   }
 
   return (
@@ -105,6 +151,7 @@ function App() {
           <nav className="hidden items-center gap-8 text-sm font-bold text-forest/80 md:flex">
             <a className="transition hover:text-forest" href="#explore">Eksplorasi</a>
             <a className="transition hover:text-forest" href="#skills">Profil skill</a>
+            <a className="transition hover:text-forest" href="#applications">Lamaran</a>
             <a className="transition hover:text-forest" href="#tips">Biar makin siap</a>
           </nav>
 
@@ -219,6 +266,71 @@ function App() {
           />
         </section>
 
+        <section id="applications" className="scroll-mt-24 space-y-6 py-10 sm:py-14">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-olive-dark">
+                Kelola prosesmu
+              </p>
+              <h2 className="mt-2 text-3xl font-black tracking-tight text-forest sm:text-4xl">
+                Tracker lamaran
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsManualFormOpen((isOpen) => !isOpen)}
+              className="rounded-full bg-forest px-5 py-3 text-sm font-bold text-white transition hover:bg-forest-dark"
+            >
+              {isManualFormOpen ? 'Tutup form' : 'Catat lamaran'}
+            </button>
+          </div>
+
+          {!applicationsReady && applicationsStorageError && (
+            <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800" role="alert">
+              {applicationsStorageError}
+            </p>
+          )}
+
+          {isManualFormOpen && (
+            <ManualApplicationForm
+              applications={applications}
+              onSubmitApplication={addApplication}
+              onClose={() => setIsManualFormOpen(false)}
+            />
+          )}
+
+          <StatsDashboard applications={applications} />
+
+          <div className="space-y-3">
+            {applications.length === 0 ? (
+              <p className="rounded-2xl border border-dashed border-forest/20 bg-white/70 p-8 text-center text-sm font-medium text-ink/60">
+                Belum ada lamaran. Simpan lowongan atau catat lamaran secara manual.
+              </p>
+            ) : (
+              applications.map((application) => (
+                <button
+                  key={application.id}
+                  type="button"
+                  onClick={() => setSelectedApplicationId(application.id)}
+                  className="flex w-full flex-wrap items-center justify-between gap-4 rounded-2xl border border-forest/10 bg-white p-5 text-left shadow-sm transition hover:border-olive/50 hover:shadow-md"
+                >
+                  <span>
+                    <span className="block font-extrabold text-forest">{application.role}</span>
+                    <span className="mt-1 block text-sm font-medium text-ink/60">
+                      {application.company} · {application.workMode}
+                    </span>
+                  </span>
+                  <span className="rounded-full bg-sage px-3 py-1.5 text-xs font-extrabold text-forest">
+                    {application.status}
+                  </span>
+                </button>
+              ))
+            )}
+          </div>
+
+          <OfferComparator applications={applications} kaptenSkills={skills} />
+        </section>
+
         <section id="explore" className="scroll-mt-24 py-12 sm:py-16">
           <JobExplorer
             skills={skills}
@@ -246,6 +358,37 @@ function App() {
           </div>
         </section>
       </main>
+
+      {selectedApplication && (
+        <ApplicationDetailModal
+          application={selectedApplication}
+          onClose={() => setSelectedApplicationId(null)}
+          onTransitionStatus={transitionStatus}
+          onAddChecklist={addChecklistItem}
+          onToggleChecklist={toggleChecklistItem}
+          onDeleteChecklist={deleteChecklistItem}
+          onAddManualLog={addManualActivityLog}
+          onSimulateGhosting={simulateGhostingDays}
+          onDeleteApplication={handleDeleteApplication}
+        />
+      )}
+
+      {removedApplication && (
+        <div
+          className="fixed bottom-5 left-1/2 z-50 flex -translate-x-1/2 items-center gap-4 rounded-xl bg-forest px-5 py-3 text-sm font-semibold text-white shadow-xl"
+          role="status"
+          aria-live="polite"
+        >
+          <span>Lamaran dihapus.</span>
+          <button
+            type="button"
+            onClick={handleRestoreApplication}
+            className="rounded-full bg-white px-3 py-1.5 font-bold text-forest hover:bg-sand"
+          >
+            Urungkan
+          </button>
+        </div>
+      )}
 
       <footer className="border-t border-forest/10 bg-white/60">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-6 text-xs font-semibold text-ink/50 sm:flex-row sm:items-center sm:justify-between sm:px-8">

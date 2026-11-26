@@ -36,3 +36,22 @@ export interface Application {
   checklist: ChecklistItem[]
   activityLogs: ActivityLog[]
 }
+
+export interface NewApplicationInput {
+  company: string
+  role: string
+  workMode: WorkMode
+  status: Extract<ApplicationStatus, 'WISHLIST' | 'APPLIED'>
+  requiredSkills: string[]
+  cvVersion?: string
+  appliedDate?: string
+  initialLogMessage?: string
+}
+
+export interface StatusTransitionPayload {
+  cvVersion?: string
+  appliedDate?: string
+  interviewDateTime?: string
+  salaryOffer?: number
+  workMode?: WorkMode
+}
