@@ -2,6 +2,7 @@
 
 Ya sama, oe juga mau wok
 
+magang dmn yh
 ## Persiapan
 
 - Node.js LTS dan npm
