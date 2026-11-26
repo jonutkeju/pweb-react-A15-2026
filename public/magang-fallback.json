@@ -1,0 +1,139 @@
+{
+  "jobs": [
+    {
+      "id": 1001,
+      "title": "Frontend Intern",
+      "company_name": "Nusantara Cloud",
+      "category": "Software Development",
+      "candidate_required_location": "Surabaya (Hybrid)",
+      "salary": "Rp 4.500.000",
+      "tags": ["React", "TypeScript", "CSS"]
+    },
+    {
+      "id": 1002,
+      "title": "UI Engineer Intern",
+      "company_name": "Ruang Digital",
+      "category": "Software Development",
+      "candidate_required_location": "Indonesia (Remote)",
+      "salary": "Rp 3.500.000",
+      "tags": ["JavaScript", "React", "Figma"]
+    },
+    {
+      "id": 1003,
+      "title": "Backend Developer Intern",
+      "company_name": "Karya Teknologi",
+      "category": "Software Development",
+      "candidate_required_location": "Jakarta (Onsite)",
+      "salary": "Rp 4.000.000",
+      "tags": ["Node.js", "Express", "PostgreSQL"]
+    },
+    {
+      "id": 1004,
+      "title": "QA Engineer Intern",
+      "company_name": "Awan Data",
+      "category": "Quality Assurance",
+      "candidate_required_location": "Indonesia (Remote)",
+      "salary": "Rp 3.000.000",
+      "tags": ["Manual Testing", "Postman", "Jest"]
+    },
+    {
+      "id": 1005,
+      "title": "Product Design Intern",
+      "company_name": "Temu App",
+      "category": "Design",
+      "candidate_required_location": "Bandung (Hybrid)",
+      "salary": "Rp 3.750.000",
+      "tags": ["Figma", "Prototyping", "Design System"]
+    },
+    {
+      "id": 1006,
+      "title": "Mobile Developer Intern",
+      "company_name": "Langkah Labs",
+      "category": "Software Development",
+      "candidate_required_location": "Indonesia (Remote)",
+      "salary": "Rp 3.500.000",
+      "tags": ["Flutter", "Dart", "REST API"]
+    },
+    {
+      "id": 1007,
+      "title": "Data Analyst Intern",
+      "company_name": "Pijar Insight",
+      "category": "Data",
+      "candidate_required_location": "Jakarta (Hybrid)",
+      "salary": "Rp 3.250.000",
+      "tags": ["SQL", "Python", "Tableau"]
+    },
+    {
+      "id": 1008,
+      "title": "Cloud Engineering Intern",
+      "company_name": "Koneksi Digital",
+      "category": "DevOps",
+      "candidate_required_location": "Indonesia (Remote)",
+      "salary": "Rp 4.250.000",
+      "tags": ["AWS", "Docker", "Linux"]
+    },
+    {
+      "id": 1009,
+      "title": "Full Stack Developer Intern",
+      "company_name": "Saku Pintar",
+      "category": "Software Development",
+      "candidate_required_location": "Yogyakarta (Hybrid)",
+      "salary": "Rp 3.800.000",
+      "tags": ["React", "Node.js", "MongoDB"]
+    },
+    {
+      "id": 1010,
+      "title": "Cybersecurity Intern",
+      "company_name": "Benteng Siber",
+      "category": "Security",
+      "candidate_required_location": "Jakarta (Onsite)",
+      "salary": "Rp 4.000.000",
+      "tags": ["OWASP", "Linux", "Networking"]
+    },
+    {
+      "id": 1011,
+      "title": "Machine Learning Intern",
+      "company_name": "Nalar AI",
+      "category": "Data",
+      "candidate_required_location": "Indonesia (Remote)",
+      "salary": "Rp 4.500.000",
+      "tags": ["Python", "Machine Learning", "Pandas"]
+    },
+    {
+      "id": 1012,
+      "title": "Web Developer Intern",
+      "company_name": "Kreasi Lokal",
+      "category": "Software Development",
+      "candidate_required_location": "Semarang (Onsite)",
+      "salary": "Rp 2.750.000",
+      "tags": ["HTML", "CSS", "JavaScript"]
+    },
+    {
+      "id": 1013,
+      "title": "Product Intern",
+      "company_name": "Gotong Royong Tech",
+      "category": "Product",
+      "candidate_required_location": "Indonesia (Remote)",
+      "salary": "Rp 3.000.000",
+      "tags": ["Product Research", "Analytics", "Notion"]
+    },
+    {
+      "id": 1014,
+      "title": "iOS Developer Intern",
+      "company_name": "Selaras Mobile",
+      "category": "Software Development",
+      "candidate_required_location": "Jakarta (Hybrid)",
+      "salary": "Rp 4.250.000",
+      "tags": ["Swift", "UIKit", "Git"]
+    },
+    {
+      "id": 1015,
+      "title": "Technical Writer Intern",
+      "company_name": "Dokumen Kita",
+      "category": "Documentation",
+      "candidate_required_location": "Indonesia (Remote)",
+      "salary": "Rp 2.500.000",
+      "tags": ["Technical Writing", "Markdown", "Git"]
+    }
+  ]
+}
