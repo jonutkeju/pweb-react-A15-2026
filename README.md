@@ -1,6 +1,6 @@
 # Aku Mw Magang
 
-Aplikasi React untuk menemukan lowongan magang yang sesuai dengan skill dan menyimpan peluang yang menarik.
+Ya sama, oe juga mau wok
 
 ## Persiapan
 
