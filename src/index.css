@@ -51,3 +51,13 @@ a {
   outline: 3px solid #b7bd68;
   outline-offset: 3px;
 }
+
+/* Fitur 6: bar hitung mundur toast Undo */
+@keyframes undo-countdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}

@@ -1,13 +1,18 @@
 import { ArrowDown, ArrowRight, BriefcaseBusiness, CircleUserRound, Leaf, Sparkles } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { ApplicationDetailModal } from './components/ApplicationDetailModal'
+import { ApplicationPipeline } from './components/ApplicationPipeline'
+import { InterviewConflictBanner } from './components/InterviewConflictBanner'
+import { InterviewPrepTimer } from './components/InterviewPrepTimer'
 import JobExplorer from './components/JobExplorer'
 import { ManualApplicationForm } from './components/ManualApplicationForm'
 import { OfferComparator } from './components/OfferComparator'
 import SkillProfile from './components/SkillProfile'
 import { StatsDashboard } from './components/StatsDashboard'
+import { UndoToast } from './components/UndoToast'
 import { useApplications } from './hooks/useApplications'
 import { useLocalStorage } from './hooks/useLocalStorage'
+import { useUndoDelete } from './hooks/useUndoDelete'
 import type { Application, WorkMode } from './types/application'
 import type { JobListing } from './types/job'
 import { isDuplicateApplication } from './utils/applicationState'
@@ -51,20 +56,18 @@ function App() {
   const [skillMessage, setSkillMessage] = useState('')
   const [isManualFormOpen, setIsManualFormOpen] = useState(false)
   const [selectedApplicationId, setSelectedApplicationId] = useState<string | null>(null)
-  const [removedApplication, setRemovedApplication] = useState<{
-    deletedApp: Application
-    index: number
-  } | null>(null)
-  const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const selectedApplication = applications.find((application) => application.id === selectedApplicationId)
 
-  useEffect(() => {
-    return () => {
-      if (undoTimer.current !== null) {
-        clearTimeout(undoTimer.current)
-      }
-    }
-  }, [])
+  // Fitur 6 (Boma): Undo Delete 5 detik — timer disimpan di useRef di dalam useUndoDelete
+  const {
+    pending: pendingUndo,
+    scheduleUndo,
+    undo: undoDelete,
+    dismiss: dismissUndo,
+    durationMs: undoDurationMs,
+  } = useUndoDelete<{ deletedApp: Application; index: number }>(({ deletedApp, index }) =>
+    restoreApplication(deletedApp, index),
+  )
 
   const addSkill = (skill: string): boolean => {
     const trimmedSkill = skill.trim()
@@ -107,32 +110,15 @@ function App() {
   }
 
   const handleDeleteApplication = (appId: string) => {
+    // deleteApplication (Jude) menghapus dari state utama & mengembalikan data + posisi aslinya
     const removed = deleteApplication(appId)
     if (!removed) {
       return
     }
-
-    if (undoTimer.current !== null) {
-      clearTimeout(undoTimer.current)
+    if (selectedApplicationId === appId) {
+      setSelectedApplicationId(null)
     }
-    setRemovedApplication(removed)
-    undoTimer.current = setTimeout(() => {
-      setRemovedApplication(null)
-      undoTimer.current = null
-    }, 5000)
-  }
-
-  const handleRestoreApplication = () => {
-    if (!removedApplication) {
-      return
-    }
-
-    if (undoTimer.current !== null) {
-      clearTimeout(undoTimer.current)
-      undoTimer.current = null
-    }
-    restoreApplication(removedApplication.deletedApp, removedApplication.index)
-    setRemovedApplication(null)
+    scheduleUndo(removed)
   }
 
   return (
@@ -169,6 +155,8 @@ function App() {
         Pelan-pelan, yang penting satu lamaran lebih terarah. <span className="mx-1 text-sand">✳</span>
         Temukan peluangmu hari ini.
       </div>
+
+      <InterviewConflictBanner applications={applications} />
 
       <main id="top" className="mx-auto max-w-7xl px-5 pb-20 sm:px-8">
         <section className="relative grid min-h-[510px] items-center gap-12 py-16 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:py-24">
@@ -301,32 +289,13 @@ function App() {
 
           <StatsDashboard applications={applications} />
 
-          <div className="space-y-3">
-            {applications.length === 0 ? (
-              <p className="rounded-2xl border border-dashed border-forest/20 bg-white/70 p-8 text-center text-sm font-medium text-ink/60">
-                Belum ada lamaran. Simpan lowongan atau catat lamaran secara manual.
-              </p>
-            ) : (
-              applications.map((application) => (
-                <button
-                  key={application.id}
-                  type="button"
-                  onClick={() => setSelectedApplicationId(application.id)}
-                  className="flex w-full flex-wrap items-center justify-between gap-4 rounded-2xl border border-forest/10 bg-white p-5 text-left shadow-sm transition hover:border-olive/50 hover:shadow-md"
-                >
-                  <span>
-                    <span className="block font-extrabold text-forest">{application.role}</span>
-                    <span className="mt-1 block text-sm font-medium text-ink/60">
-                      {application.company} · {application.workMode}
-                    </span>
-                  </span>
-                  <span className="rounded-full bg-sage px-3 py-1.5 text-xs font-extrabold text-forest">
-                    {application.status}
-                  </span>
-                </button>
-              ))
-            )}
-          </div>
+          <ApplicationPipeline
+            applications={applications}
+            kaptenSkills={skills}
+            onOpenDetail={setSelectedApplicationId}
+            onSimulateGhosting={simulateGhostingDays}
+            onDeleteApplication={handleDeleteApplication}
+          />
 
           <OfferComparator applications={applications} kaptenSkills={skills} />
         </section>
@@ -370,24 +339,20 @@ function App() {
           onAddManualLog={addManualActivityLog}
           onSimulateGhosting={simulateGhostingDays}
           onDeleteApplication={handleDeleteApplication}
+          interviewPrepSlot={
+            <InterviewPrepTimer key={selectedApplication.id} role={selectedApplication.role} />
+          }
         />
       )}
 
-      {removedApplication && (
-        <div
-          className="fixed bottom-5 left-1/2 z-50 flex -translate-x-1/2 items-center gap-4 rounded-xl bg-forest px-5 py-3 text-sm font-semibold text-white shadow-xl"
-          role="status"
-          aria-live="polite"
-        >
-          <span>Lamaran dihapus.</span>
-          <button
-            type="button"
-            onClick={handleRestoreApplication}
-            className="rounded-full bg-white px-3 py-1.5 font-bold text-forest hover:bg-sand"
-          >
-            Urungkan
-          </button>
-        </div>
+      {pendingUndo && (
+        <UndoToast
+          key={pendingUndo.toastId}
+          message={`Lamaran ${pendingUndo.item.deletedApp.role} @ ${pendingUndo.item.deletedApp.company} dihapus.`}
+          durationMs={undoDurationMs}
+          onUndo={undoDelete}
+          onDismiss={dismissUndo}
+        />
       )}
 
       <footer className="border-t border-forest/10 bg-white/60">
