@@ -1,4 +1,13 @@
-import { ArrowDown, ArrowRight, BriefcaseBusiness, CircleUserRound, Leaf, Sparkles } from 'lucide-react'
+import {
+  Aperture,
+  ArrowDown,
+  ArrowRight,
+  Asterisk,
+  CircleUserRound,
+  Leaf,
+  Orbit,
+  Sparkles,
+} from 'lucide-react'
 import { useState } from 'react'
 import { ApplicationDetailModal } from './components/ApplicationDetailModal'
 import { ApplicationPipeline } from './components/ApplicationPipeline'
@@ -122,7 +131,7 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-canvas text-ink">
+    <div className="nature-background min-h-screen text-ink">
       <header className="sticky top-0 z-30 border-b border-forest/10 bg-canvas/95 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-4 sm:px-8">
           <a className="flex items-center gap-2.5" href="#top" aria-label="Aku Mw Magang, kembali ke atas">
@@ -186,48 +195,36 @@ function App() {
             </div>
           </div>
 
-          <div className="relative mx-auto flex min-h-[330px] w-full max-w-[500px] items-center justify-center lg:min-h-[390px]">
-            <div className="absolute size-[290px] rounded-full bg-olive/15 sm:size-[360px]" />
-            <div className="absolute right-[12%] top-[4%] size-3 rounded-full bg-olive sm:right-[17%]" />
-            <div className="absolute left-[13%] top-[20%] size-2 rounded-full bg-cocoa/50" />
-            <div className="absolute bottom-[11%] right-[8%] h-16 w-16 rotate-12 rounded-[22px] border border-forest/15 bg-white/55" />
+          <div
+            aria-hidden="true"
+            className="relative mx-auto flex min-h-[330px] w-full max-w-[500px] items-center justify-center lg:min-h-[390px]"
+          >
+            <div className="absolute size-[min(72vw,290px)] rounded-full bg-olive/15 sm:size-[360px]" />
+            <div className="absolute h-[min(54vw,205px)] w-[min(72vw,280px)] rotate-[-18deg] rounded-[50%] border border-forest/15 sm:h-[240px] sm:w-[350px]" />
+            <div className="absolute h-[min(44vw,165px)] w-[min(60vw,235px)] rotate-[25deg] rounded-[50%] border border-cocoa/15 sm:h-[190px] sm:w-[300px]" />
 
-            <div className="relative w-[min(100%,390px)] rotate-[-4deg] rounded-[30px] border border-forest/10 bg-white p-5 shadow-[0_30px_90px_-45px_rgba(0,72,49,0.5)] sm:p-7">
-              <div className="flex items-start justify-between">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.15em] text-ink/45">Your next move</p>
-                  <p className="mt-2 text-xl font-black tracking-tight text-forest">Match yang masuk akal.</p>
-                </div>
-                <span className="grid size-11 place-items-center rounded-2xl bg-sage text-forest">
-                  <BriefcaseBusiness size={21} />
-                </span>
+            <div className="hero-float relative grid size-52 place-items-center rounded-[42%] border border-white/80 bg-white/55 shadow-[0_30px_90px_-45px_rgba(0,72,49,0.45)] backdrop-blur-sm">
+              <div className="absolute inset-5 rotate-12 rounded-[38%] border border-forest/15" />
+              <div className="absolute inset-10 -rotate-12 rounded-[34%] bg-sage/80" />
+              <div className="hero-symbol-pulse relative grid size-28 place-items-center rounded-[34px] bg-forest text-white shadow-xl shadow-forest/20">
+                <Sparkles size={52} strokeWidth={1.4} />
               </div>
-              <div className="mt-7 rounded-2xl bg-canvas p-4">
-                <div className="flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <span className="grid size-11 place-items-center rounded-xl bg-forest text-white">
-                      <Code2Mark />
-                    </span>
-                    <div>
-                      <p className="font-extrabold text-ink">Frontend Intern</p>
-                      <p className="mt-0.5 text-xs font-medium text-ink/55">Nusantara Digital</p>
-                    </div>
-                  </div>
-                  <span className="rounded-full bg-sage px-3 py-1.5 text-sm font-black text-forest">75%</span>
-                </div>
-                <div className="mt-4 flex gap-2">
-                  <span className="rounded-full border border-forest/10 bg-white px-2.5 py-1 text-[11px] font-bold text-forest">React</span>
-                  <span className="rounded-full border border-forest/10 bg-white px-2.5 py-1 text-[11px] font-bold text-forest">TypeScript</span>
-                  <span className="rounded-full bg-olive/15 px-2.5 py-1 text-[11px] font-bold text-cocoa">+1 skill</span>
-                </div>
-              </div>
-              <div className="mt-5 flex items-center justify-between border-t border-ink/8 pt-4">
-                <span className="text-xs font-semibold text-ink/50">Cocok dulu, baru apply.</span>
-                <span className="grid size-8 place-items-center rounded-full bg-olive text-forest">
-                  <ArrowRight size={15} />
-                </span>
-              </div>
+              <Asterisk className="hero-symbol-pulse absolute -right-7 top-7 text-olive-dark" size={32} />
+              <span className="absolute -bottom-4 -left-5 size-9 rounded-full border-[6px] border-cocoa/60 bg-canvas" />
             </div>
+
+            <div className="absolute left-1/2 top-[14%] -translate-x-1/2">
+              <span className="hero-orbit grid size-14 place-items-center rounded-2xl border border-forest/10 bg-white text-forest shadow-lg shadow-forest/10">
+                <Orbit size={25} strokeWidth={1.7} />
+              </span>
+            </div>
+            <div className="absolute bottom-[14%] left-1/2 -translate-x-1/2">
+              <span className="hero-orbit-reverse grid size-12 place-items-center rounded-full bg-olive text-forest shadow-lg shadow-olive/30">
+                <Aperture size={23} strokeWidth={1.7} />
+              </span>
+            </div>
+            <span className="hero-symbol-pulse absolute left-[14%] top-[22%] size-3 rounded-full bg-cocoa/60" />
+            <span className="absolute bottom-[18%] right-[13%] size-2 rounded-full bg-forest/50" />
           </div>
         </section>
 
@@ -363,10 +360,6 @@ function App() {
       </footer>
     </div>
   )
-}
-
-function Code2Mark() {
-  return <span className="text-sm font-black tracking-[-0.12em]">{"</>"}</span>
 }
 
 export default App

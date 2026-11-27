@@ -31,6 +31,46 @@ body {
   margin: 0;
 }
 
+.nature-background {
+  position: relative;
+  isolation: isolate;
+  background: var(--color-canvas);
+}
+
+.nature-background::before,
+.nature-background::after {
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+  content: "";
+}
+
+.nature-background::before {
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 8% 12%, rgb(183 189 104 / 18%), transparent 29%),
+    radial-gradient(ellipse at 92% 34%, rgb(0 98 71 / 10%), transparent 27%),
+    radial-gradient(ellipse at 12% 84%, rgb(118 89 78 / 7%), transparent 25%),
+    linear-gradient(180deg, #f8f6ef 0%, #f5f3ef 48%, #f0f4ed 100%);
+}
+
+.nature-background::after {
+  top: 16vh;
+  right: -15vw;
+  width: min(46vw, 560px);
+  aspect-ratio: 1;
+  border: 1px solid rgb(0 98 71 / 8%);
+  border-radius: 7% 93% 8% 92% / 8% 92% 7% 93%;
+  background: linear-gradient(
+    138deg,
+    transparent 49.8%,
+    rgb(0 98 71 / 7%) 50%,
+    transparent 50.2%
+  );
+  opacity: 0.65;
+  transform: rotate(-24deg);
+}
+
 button,
 input,
 select {
@@ -60,4 +100,104 @@ a {
   to {
     transform: scaleX(0);
   }
+}
+
+@keyframes hero-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes hero-orbit {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-6deg);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0) rotate(6deg);
+  }
+}
+
+@keyframes hero-orbit-reverse {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(6deg);
+  }
+  50% {
+    transform: translate3d(5px, -6px, 0) rotate(-6deg);
+  }
+}
+
+@keyframes hero-symbol-pulse {
+  0%,
+  100% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+.hero-float {
+  animation: hero-float 6s ease-in-out infinite;
+}
+
+.hero-orbit {
+  animation: hero-orbit 7s ease-in-out infinite;
+}
+
+.hero-orbit-reverse {
+  animation: hero-orbit-reverse 9s ease-in-out infinite;
+}
+
+.hero-symbol-pulse {
+  animation: hero-symbol-pulse 4s ease-in-out infinite;
+}
+
+@keyframes nature-backdrop-drift {
+  from {
+    transform: translate3d(0, -14px, 0);
+  }
+  to {
+    transform: translate3d(0, 14px, 0);
+  }
+}
+
+@keyframes nature-leaf-drift {
+  from {
+    transform: translate3d(0, -18px, 0) rotate(-24deg);
+  }
+  to {
+    transform: translate3d(0, 18px, 0) rotate(-24deg);
+  }
+}
+
+@supports (animation-timeline: scroll(root block)) {
+  .nature-background::before {
+    animation: nature-backdrop-drift linear both;
+    animation-timeline: scroll(root block);
+  }
+
+  .nature-background::after {
+    animation: nature-leaf-drift linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-float,
+  .hero-orbit,
+  .hero-orbit-reverse,
+  .hero-symbol-pulse,
+  .nature-background::before,
+  .nature-background::after {
+    animation: none;
+  }
+
 }
